@@ -283,7 +283,6 @@ def contribution_chart(contrib, top_n=8):
 # =============================================================
 with st.sidebar:
     st.markdown("## 🧭 Burnout Risk Predictor")
-    st.caption("People Analytics · MS Business Analytics capstone")
     st.divider()
     page = st.radio(
         "Navigate",
@@ -293,8 +292,7 @@ with st.sidebar:
     st.divider()
     st.markdown(
         f"<div class='section-note'><b>Model:</b> Ridge regression<br>"
-        f"<b>Test accuracy:</b> MAE {TEST_METRICS['MAE']} pts · R² {TEST_METRICS['R2']}<br><br>"
-        f"Synthetic data for academic use. Decision support only, not a medical or HR diagnosis.</div>",
+        f"<b>Test accuracy:</b> MAE {TEST_METRICS['MAE']} pts · R² {TEST_METRICS['R2']}</div>",
         unsafe_allow_html=True,
     )
 
