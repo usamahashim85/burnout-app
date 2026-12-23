@@ -122,11 +122,11 @@ st.markdown(
             padding: 1rem 1.2rem; box-shadow: 0 1px 3px rgba(31, 41, 51, 0.04);
         }}
         .kpi-label {{ color: {PALETTE['subtext']}; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.04em; }}
-        .kpi-value {{ color: {PALETTE['text']}; font-size: 1.9rem; font-weight: 700; line-height: 1.2; }}
+        .kpi-value {{ color: {PALETTE['text']}; font-size: clamp(1.2rem, 2.1vw, 1.9rem); white-space: nowrap; font-weight: 700; line-height: 1.2; }}
         .kpi-note {{ color: {PALETTE['subtext']}; font-size: 0.82rem; }}
         .risk-badge {{
             display: inline-block; padding: 0.35rem 0.9rem; border-radius: 999px;
-            color: white; font-weight: 700; font-size: 1rem;
+            color: white; font-weight: 700; font-size: 1rem; white-space: nowrap;
         }}
         .section-note {{ color: {PALETTE['subtext']}; font-size: 0.9rem; }}
         .action-item {{
@@ -241,17 +241,18 @@ def base_layout(fig, height=360, title=None, subtitle=None):
         margin={"l": 10, "r": 20, "t": 70 if title else 20, "b": 10},
         showlegend=False,
     )
+    fig.update_traces(cliponaxis=False, selector={"type": "bar"})
     fig.update_xaxes(gridcolor=PALETTE["grid"], zeroline=False, linecolor=PALETTE["muted"])
     fig.update_yaxes(gridcolor=PALETTE["grid"], zeroline=False, linecolor=PALETTE["muted"])
     return fig
 
 
-def gauge(score, title="Predicted burnout score", height=280):
+def gauge(score, title="Predicted burnout score", height=280, number_size=44):
     band = risk_of(score)
     fig = go.Figure(go.Indicator(
         mode="gauge+number",
         value=score,
-        number={"font": {"size": 44, "color": PALETTE["text"]}, "valueformat": ".1f"},
+        number={"font": {"size": number_size, "color": PALETTE["text"]}, "valueformat": ".1f"},
         title={"text": title, "font": {"size": 14, "color": PALETTE["subtext"]}},
         gauge={
             "axis": {"range": [0, 100], "tickwidth": 1, "tickcolor": PALETTE["muted"]},
@@ -562,8 +563,8 @@ def page_whatif():
 
     with right:
         g1, g2 = st.columns(2)
-        g1.plotly_chart(gauge(before, "Current", height=240), width="stretch")
-        g2.plotly_chart(gauge(after, "With changes", height=240), width="stretch")
+        g1.plotly_chart(gauge(before, "Current", height=240, number_size=30), width="stretch")
+        g2.plotly_chart(gauge(after, "With changes", height=240, number_size=30), width="stretch")
 
         direction = "lower" if change < 0 else "higher"
         colour = PALETTE["positive"] if change < 0 else PALETTE["accent"] if change > 0 else PALETTE["subtext"]
@@ -639,7 +640,7 @@ def page_insights():
         ))
         pad = abs(eff.values).max() * 1.3
         fig.update_xaxes(range=[-pad, pad], title="Change in burnout score per one-unit increase")
-        base_layout(fig, height=430, title="Recent layoffs, workload and sleep move burnout most",
+        base_layout(fig, height=430, title="Biggest drivers of burnout",
                     subtitle="Points of burnout per one-unit increase, all else equal")
         st.plotly_chart(fig, width="stretch")
 
