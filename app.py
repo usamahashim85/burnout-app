@@ -69,6 +69,27 @@ LABELS = {
     "company_layoffs_recently": "Recent layoffs",
 }
 
+# Plain-language explanations shown in the "?" tooltip next to every input
+HELP = {
+    "department": "The team or function the employee works in.",
+    "level": "Seniority in the organisation, from Junior (entry level) to Director (senior leadership).",
+    "tenure_years": "How many years the employee has worked at the company.",
+    "team_size": "Number of people in the employee's immediate team.",
+    "remote_days_week": "Days per week the employee works from home (0 = fully in office, 5 = fully remote).",
+    "weekly_hours": "Total hours the employee works in a typical week, including overtime.",
+    "overtime_hours": "Hours worked beyond the normal working week. More overtime usually means higher burnout.",
+    "meeting_hours_week": "Hours per week spent in meetings, which reduces time for focused work.",
+    "manager_support": "How supported the employee feels by their manager: guidance, recognition and help with problems. 1 = very low, 10 = very high. Higher support lowers burnout.",
+    "autonomy": "How much freedom the employee has to decide how, when and in what order to do their work. 1 = told exactly what to do, 10 = full control. More autonomy lowers burnout.",
+    "workload": "How heavy the employee's workload feels compared with the time available. 1 = very light, 10 = overwhelming. The strongest driver of burnout.",
+    "salary_percentile": "Where the employee's pay ranks in the company. 50 = middle, 90 = paid more than 90% of colleagues.",
+    "pto_days_taken": "Paid time off (vacation days) taken in the last year. Taking time off helps recovery.",
+    "commute_min": "One-way travel time to the office, in minutes.",
+    "sleep_hours": "Average hours of sleep per night. Less sleep is linked to higher burnout.",
+    "recent_promotion": "Turn on if the employee was promoted recently.",
+    "company_layoffs_recently": "Turn on if the company had layoffs recently. Layoffs add stress and raise burnout by about 3 points.",
+}
+
 # Factors HR can realistically influence (used in the What-if Simulator)
 LEVERS = ["workload", "overtime_hours", "manager_support", "autonomy",
           "pto_days_taken", "sleep_hours", "meeting_hours_week"]
@@ -307,8 +328,10 @@ def page_dashboard():
 
     # --- Filters ---
     f1, f2 = st.columns(2)
-    depts = f1.multiselect("Department", sorted(data["department"].unique()), placeholder="All departments")
-    levels = f2.multiselect("Job level", LEVEL_ORDER, placeholder="All levels")
+    depts = f1.multiselect("Department", sorted(data["department"].unique()), placeholder="All departments",
+                           help="Show only the selected departments. Leave empty to include all.")
+    levels = f2.multiselect("Job level", LEVEL_ORDER, placeholder="All levels",
+                            help="Show only the selected job levels. Leave empty to include all.")
 
     view = data.copy()
     if depts:
@@ -420,7 +443,7 @@ def slider_for(col, default, key):
     step = 1.0 if is_int else 0.1
     value = float(np.clip(default, lo, hi))
     fmt = "%d" if is_int else "%.1f"
-    out = st.slider(LABELS[col], lo, hi, value, step=step, format=fmt, key=key)
+    out = st.slider(LABELS[col], lo, hi, value, step=step, format=fmt, key=key, help=HELP[col])
     return int(out) if is_int else out
 
 
@@ -430,17 +453,20 @@ def employee_form(prefix):
     r1, r2 = st.columns(2)
     profile["department"] = r1.selectbox(LABELS["department"], sorted(data["department"].unique()),
                                          index=sorted(data["department"].unique()).index(REFERENCE["department"]),
-                                         key=f"{prefix}_dept")
+                                         key=f"{prefix}_dept", help=HELP["department"])
     profile["level"] = r2.selectbox(LABELS["level"], LEVEL_ORDER,
-                                    index=LEVEL_ORDER.index(REFERENCE["level"]), key=f"{prefix}_level")
+                                    index=LEVEL_ORDER.index(REFERENCE["level"]), key=f"{prefix}_level",
+                                    help=HELP["level"])
     r3, r4 = st.columns(2)
     with r3:
         profile["tenure_years"] = slider_for("tenure_years", REFERENCE["tenure_years"], f"{prefix}_ten")
         profile["salary_percentile"] = slider_for("salary_percentile", REFERENCE["salary_percentile"], f"{prefix}_sal")
     with r4:
         profile["team_size"] = slider_for("team_size", REFERENCE["team_size"], f"{prefix}_team")
-        profile["recent_promotion"] = int(st.toggle(LABELS["recent_promotion"], key=f"{prefix}_promo"))
-        profile["company_layoffs_recently"] = int(st.toggle(LABELS["company_layoffs_recently"], key=f"{prefix}_lay"))
+        profile["recent_promotion"] = int(st.toggle(LABELS["recent_promotion"], key=f"{prefix}_promo",
+                                                         help=HELP["recent_promotion"]))
+        profile["company_layoffs_recently"] = int(st.toggle(LABELS["company_layoffs_recently"], key=f"{prefix}_lay",
+                                                                 help=HELP["company_layoffs_recently"]))
 
     st.markdown("##### Workload and hours")
     w1, w2 = st.columns(2)
